@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>اختراق... (مزحة)</title>
+  <style>
+    :root{--bg:#0b0f13;--panel:#061018;--text:#33ff88;--muted:#7f8c8d}
+    html,body{height:100%;margin:0;font-family:Consolas,monospace,monospace;background:linear-gradient(180deg,var(--bg),#020405)}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+    .term{width:900px;max-width:96%;background:rgba(0,0,0,0.6);border-radius:12px;padding:28px;box-shadow:0 10px 40px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.02)}
+    .line{color:var(--text);font-size:18px;line-height:1.6;white-space:pre-wrap;min-height:22px}
+    .muted{color:var(--muted)}
+    .cursor{display:inline-block;width:10px;height:22px;background:var(--text);vertical-align:middle;margin-left:6px;animation:blink 0.9s steps(2) infinite}
+    @keyframes blink{50%{opacity:0}}
+    .title{color:#ff4d4d;font-weight:700;margin-bottom:10px}
+    .progress{height:8px;background:rgba(255,255,255,0.03);border-radius:6px;overflow:hidden;margin:12px 0}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,#33ff88,#66ffd6);transition:width 0.3s}
+    .btn{display:inline-block;margin-top:14px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);color:var(--muted);cursor:pointer}
+    .reveal{margin-top:18px;padding:12px;border-radius:8px;background:#071217;color:#fff;display:none}
+    .footer{margin-top:16px;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="term" role="region" aria-label="نوافذ المحطة الظاهرية">
+      <div class="title">:: نظام الشبكة المركزية - وحدة المراقبة</div>
+      <div id="output" class="line"></div>
+      <div class="progress" aria-hidden="true"><div id="bar" class="bar"></div></div>
+      <button id="forceShow" class="btn">إظهار الحقيقة الآن</button>
+      <div id="real" class="reveal"></div>
+      <div class="footer">ملاحظة: هذه صفحة مزح فقط — لا تقوم بأي تغييرات على أجهزة أخرى.</div>
+    </div>
+  </div>
+
+  <script>
+    const lines = [
+      '[CONNECTING TO 192.168.0.1]... ',
+      'ESTABLISHING SECURE CHANNEL...',
+      'AUTH: ⬤ ⬤ ⬤ ⬤  (OK)',
+      'SCANNING PORTS: 22,80,443... ',
+      'BREACH MODULE LOADED',
+      'EXECUTING REMOTE SHELL... ',
+      'DOWNLOADING SENSITIVE_FILES.tar.gz (0%)',
+      '███▒▒▒▒▒▒▒▒ 12%  ',
+      '███████▒▒▒▒ 49%  ',
+      '██████████ 100%  ',
+      'ACCESS GRANTED ✔\nTarget: PARENT_DEVICE\nPrivilege: ROOT',
+      '\n\\>> تنفيذ أمر مزحة: إرسال رسالة خاصة\n'
+    ];
+
+    const finalMessage = '--- مزحة! ---\n\nأبي العزيز: هذا مجرد مزاح ✨\nأنا أحبك ❤️\n(اضغط زر "إظهار الحقيقة الآن" لو حبيت تشوف الرسالة الأصلية)';
+
+    const out = document.getElementById('output');
+    const bar = document.getElementById('bar');
+    const real = document.getElementById('real');
+    const btn = document.getElementById('forceShow');
+
+    function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+    async function typeLine(text, speed=18){
+      for(let i=0;i<text.length;i++){
+        out.textContent += text[i];
+        window.scrollTo(0,document.body.scrollHeight);
+        await sleep(speed + Math.random()*20);
+      }
+      out.textContent += '\n';
+    }
+
+    async function run(){
+      for(let i=0;i<lines.length;i++){
+        await typeLine(lines[i]);
+        bar.style.width = Math.min(100, (i+1)/lines.length*100) + '%';
+        await sleep(400 + Math.random()*600);
+      }
+      await sleep(700);
+      out.textContent += '\n<< الرسالة المرسلة إلى الأب >>\n\n';
+      await typeLine('"تم الإرسال: الرسالة المزح تم تسليمها إلى صندوق الوالد"');
+      await sleep(500);
+      btn.style.display = 'inline-block';
+    }
+
+    btn.addEventListener('click', ()=>{
+      real.style.display = 'block';
+      real.textContent = finalMessage;
+      btn.style.display = 'none';
+    });
+
+    // Start typing effect and show cursor
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    out.appendChild(cursor);
+
+    run();
+
+    // Accessibility: allow Enter to reveal
+    document.addEventListener('keydown', (e)=>{if(e.key==='Enter'){btn.click()}});
+  </script>
+</body>
+</html>
